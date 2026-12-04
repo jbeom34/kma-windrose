@@ -5,3 +5,7 @@ __pycache__/
 *.pyc
 config/maintenance.csv
 reports/
+*.db
+*.sqlite
+*.sqlite3
+*.log
