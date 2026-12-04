@@ -3,6 +3,12 @@
 이 프로젝트의 버전별 변경 내역입니다. 최신 버전이 위에 있습니다.
 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를 참고했습니다.
 
+## [Unreleased]
+### 문서
+- 저장소를 GitHub 조직 [kma-develop](https://github.com/kma-develop)으로 옮김. 예전 주소(`jbeom34/kma-windrose`)도 새 주소로 자동 연결됨
+- 폴더 구조 표의 kma-anomaly에 새 주소 링크 추가
+- 실행 방법 첫 줄에 내려받기(`git clone`) 추가
+
 ## [v1.2] - 2026-12-04
 ### 추가
 - 공통 모듈 `kmacore/` (kma-anomaly와 같은 파일): 수집·적재·정리, 기상청 바람장미 기준·분포 비교·계단 탐지(`windstd`), 지점정보, 공통 화면

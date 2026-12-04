@@ -54,6 +54,7 @@
 ## 실행
 
 ```bash
+git clone https://github.com/kma-develop/kma-windrose.git && cd kma-windrose
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env              # KMA_AUTH_KEY=발급받은_키 입력
@@ -80,7 +81,7 @@ Python(requests, pandas, numpy) · SQLite · FastAPI · Chart.js · WSL2(Ubuntu)
 | `src/wr_lib.py` | 분포 거리, 회전, 판정, 지점 비교, 계단 탐지 공통 함수 |
 | `src/build_monthly.py`, `src/qc_wind.py` | 월별 집계, 품질 표시 |
 | `src/report.py` | 통합 보고서 |
-| `kmacore/` | kma-anomaly와 같은 공통 모듈(수집·정리, 바람장미 기준, 지점정보, 공통 화면·그래프 라이브러리) |
+| `kmacore/` | [kma-anomaly](https://github.com/kma-develop/kma-anomaly)와 같은 공통 모듈(수집·정리, 바람장미 기준, 지점정보, 공통 화면·그래프 라이브러리) |
 | `app/`, `web/` | 웹 서버, 화면 |
 
 ## 한계
