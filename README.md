@@ -57,12 +57,13 @@
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env              # KMA_AUTH_KEY=발급받은_키 입력
+python -m kmacore.stations        # 지점 이름 받기(1회)
 python collector/fetch_asos_hourly.py <지점번호> 2015 2025   # 예: 108(서울)
 python collector/fetch_recent.py <지점번호>
 python collector/load_asos_to_db.py
 python collector/clean_asos.py
 python src/report.py <지점번호> 2026   # reports/<지점번호>_2026.md, .json 생성
-uvicorn app.main:app --port 8001  # http://localhost:8001
+uvicorn app.main:app --host 127.0.0.1 --port 8001  # http://localhost:8001
 ```
 
 작업 이력은 `config/maintenance.csv`(형식: `config/maintenance.example.csv`)에 두며 저장소에 올리지 않습니다.
@@ -79,7 +80,7 @@ Python(requests, pandas, numpy) · SQLite · FastAPI · Chart.js · WSL2(Ubuntu)
 | `src/wr_lib.py` | 분포 거리, 회전, 판정, 지점 비교, 계단 탐지 공통 함수 |
 | `src/build_monthly.py`, `src/qc_wind.py` | 월별 집계, 품질 표시 |
 | `src/report.py` | 통합 보고서 |
-| `src/` 기타 | 탐색 단계 스크립트(회전 테스트, 지점 쌍 비교, 주 단위 비교 등) |
+| `kmacore/` | kma-anomaly와 같은 공통 모듈(수집·정리, 바람장미 기준, 지점정보, 공통 화면·그래프 라이브러리) |
 | `app/`, `web/` | 웹 서버, 화면 |
 
 ## 한계
@@ -97,6 +98,7 @@ Python(requests, pandas, numpy) · SQLite · FastAPI · Chart.js · WSL2(Ubuntu)
 ## 패치 내역
 | 버전 | 날짜 | 주요 내용 |
 |---|---|---|
+| v1.2 | 2026-12-04 | 공통 모듈(kmacore), 탐색 스크립트 12개 정리, 보고서 계산 겹침 방지, 지점 이름을 API허브 지점정보에서, 그래프 라이브러리 내장, 공통 디자인, 보안 헤더 |
 | v1.1 | 2026-12-04 | 분포 차이를 출현빈도 %p(총변동거리)로 바꿈, 기상청 바람장미 기준 표 추가, 월별 표에 '차이%p' 추가 |
 | v1.0 | 2026-11-26 | 월별 바람장미 특이점 탐지, 관측 계통 변화 진단, 회전 보정, 통합 보고서, 웹 화면 |
 

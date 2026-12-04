@@ -4,6 +4,7 @@
 """
 import argparse
 import json
+import os
 import subprocess
 import sys
 from datetime import datetime
@@ -13,6 +14,8 @@ import numpy as np
 import pandas as pd
 
 import wr_lib as L
+
+os.chdir(L.ROOT)          # 어디서 실행해도 저장소 최상위 기준으로 (reports/, config/, src/)
 
 ap = argparse.ArgumentParser()
 ap.add_argument("stn", type=int)

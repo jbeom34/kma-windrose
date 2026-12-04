@@ -2,6 +2,7 @@
 사용법: python src/qc_wind.py [지점번호]   (먼저 build_monthly.py를 실행해 둘 것)
 """
 import sqlite3
+from pathlib import Path
 import sys
 
 import pandas as pd
@@ -12,7 +13,7 @@ CALM_WATCH, CALM_BAD = 5.0, 10.0   # 같은 달 중앙값보다 이만큼(%p) �
 STUCK_HOURS, STUCK_WS = 24, 3.4    # 풍속 3.4 이상에서 같은 방위가 24시간 이상 이어지면 고착 후보
 LOW_DATA = 0.95                    # 유효 시간이 기대의 95% 미만이면 자료 부족
 BASE_LAST_YEAR = 2025              # 기준 기간: 2015 ~ 이 연도
-OUT = "data/windrose.db"
+OUT = str(Path(__file__).resolve().parent.parent / "data" / "windrose.db")
 
 stn = int(sys.argv[1]) if len(sys.argv) > 1 else 159
 df = load_hourly(stn, "2015-01-01 00:00:00", "2100-01-01 00:00:00")

@@ -5,9 +5,10 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from windrose_core import DB, DIR_NAMES, LOCAL_DB, classify, load_hourly
+from windrose_core import DB, DIR_NAMES, LOCAL_DB, ROOT, classify, load_hourly
+from kmacore import windstd
 
-WR_DB = Path("data/windrose.db")
+WR_DB = ROOT / "data" / "windrose.db"
 GNAMES = ["정온"] + DIR_NAMES + ["강풍(8.0↑)"]
 MIN_DIFF = np.array([2.0] * 17 + [1.0])   # 원인 칸 최소 차이(%p): 방위·정온 2, 강풍 1
 Z_MIN, SD_FLOOR = 3.0, 0.5
@@ -17,27 +18,9 @@ MIN_WS = 2.0                              # 지점 비교에 쓰는 최소 풍�
 
 
 # ---------- 분포 계산 ----------
-def freq_diff(a, b):
-    """두 출현빈도 분포의 차이 = 칸별 출현빈도(%) 차이 절댓값 합의 절반(총변동거리, 0~1, 0이 같음).
-
-    기상청 바람장미(기상자료개방포털)는 정온·16방위·풍속 계급별 출현빈도(%)로 나타내므로,
-    그 표의 칸별 차이를 그대로 더한 값을 쓴다. 0.10 = 출현빈도의 10%p가 다른 칸으로 옮겨 간 것.
-    kma-buk-qc 바람 분석과 같은 정의(v1.1).
-    """
-    a = np.asarray(a, dtype=float)
-    b = np.asarray(b, dtype=float)
-    sa, sb = a.sum(), b.sum()
-    if sa <= 0 or sb <= 0:
-        return float("nan")
-    return 0.5 * float(np.abs(a / sa - b / sb).sum())
-
-
-def freq_sq(a, b):
-    """회전량 추정용: 칸별 출현빈도 차이의 제곱합. 총변동거리는 꺾인 직선이라 소수 칸 회전 추정이 거칠어
-    (가상 시험 평균 오차 약 7° → 6°) 회전량을 고를 때만 이 값을 쓴다. kma-buk-qc와 같은 정의."""
-    a = np.asarray(a, dtype=float)
-    b = np.asarray(b, dtype=float)
-    return float(((a / a.sum() - b / b.sum()) ** 2).sum())
+# 분포 차이·회전량 고르기는 공통 모듈(kmacore.windstd)의 정의를 그대로 씀
+freq_diff = windstd.freq_diff
+freq_sq = windstd.freq_sq
 
 
 def wrap(x):
@@ -195,17 +178,12 @@ def weekly_yoy(target, refs, start, end, min_n=30):
 
 
 def detect_step(wk, min_seg=4, min_deg=20.0, min_t=4.0):
-    """주별 변화에서 앞뒤 평균 차이가 가장 뚜렷한 시점을 찾는다(앞뒤 최소 min_seg주)."""
-    x = wk["change"].to_numpy(dtype=float)
-    n, best = len(x), None
-    for k in range(min_seg, n - min_seg + 1):
-        a, b = x[:k], x[k:]
-        resid = np.concatenate([a - a.mean(), b - b.mean()])
-        sd = resid.std(ddof=2)
-        t = abs(b.mean() - a.mean()) / (sd * np.sqrt(1 / len(a) + 1 / len(b))) if sd > 0 else 0.0
-        if best is None or t > best["t"]:
-            best = {"k": k, "date": wk["week_start"].iloc[k], "before": float(a.mean()),
-                    "after": float(b.mean()), "delta": float(b.mean() - a.mean()), "t": float(t)}
-    if best:
-        best["is_step"] = abs(best["delta"]) >= min_deg and best["t"] >= min_t
+    """주별 변화에서 앞뒤 평균 차이가 가장 뚜렷한 시점을 찾는다(앞뒤 최소 min_seg주, 계산은 kmacore.windstd)."""
+    st = windstd.detect_step([float(x) for x in wk["change"].to_numpy(dtype=float)], min_seg)
+    if not st:
+        return None
+    k = st["k"]
+    best = {"k": k, "date": wk["week_start"].iloc[k], "before": float(st["before"]),
+            "after": float(st["after"]), "delta": float(st["delta"]), "t": float(st["t"])}
+    best["is_step"] = windstd.is_step(st, min_deg, min_t)
     return best
