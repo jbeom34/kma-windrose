@@ -1,4 +1,4 @@
-/* kmacore 공통 화면 디자인 (kma-anomaly · kma-windrose · 내부망 오자료 감시와 같은 색·글꼴)
+/* kmacore 공통 화면 디자인 (kma-anomaly · kma-windrose 공통 색·글꼴)
    색 의미: 빨강 = 오류·기준 초과, 노랑 = 의심·주의, 보라 = 관측 의심/임계값, 초록 = 정상, 파랑 = 강조 */
 :root {
   --bg: #f3f5f8; --card: #ffffff; --line: #e3e7ee; --line2: #eef1f5;
