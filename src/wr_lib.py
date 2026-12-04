@@ -17,14 +17,27 @@ MIN_WS = 2.0                              # 지점 비교에 쓰는 최소 풍�
 
 
 # ---------- 분포 계산 ----------
-def jsd(a, b):
-    """두 분포의 Jensen-Shannon 거리(0이 같음)."""
-    m = (a + b) / 2
+def freq_diff(a, b):
+    """두 출현빈도 분포의 차이 = 칸별 출현빈도(%) 차이 절댓값 합의 절반(총변동거리, 0~1, 0이 같음).
 
-    def kl(x, y):
-        k = x > 0
-        return float((x[k] * np.log(x[k] / y[k])).sum())
-    return 0.5 * kl(a, m) + 0.5 * kl(b, m)
+    기상청 바람장미(기상자료개방포털)는 정온·16방위·풍속 계급별 출현빈도(%)로 나타내므로,
+    그 표의 칸별 차이를 그대로 더한 값을 쓴다. 0.10 = 출현빈도의 10%p가 다른 칸으로 옮겨 간 것.
+    kma-buk-qc 바람 분석과 같은 정의(v1.1).
+    """
+    a = np.asarray(a, dtype=float)
+    b = np.asarray(b, dtype=float)
+    sa, sb = a.sum(), b.sum()
+    if sa <= 0 or sb <= 0:
+        return float("nan")
+    return 0.5 * float(np.abs(a / sa - b / sb).sum())
+
+
+def freq_sq(a, b):
+    """회전량 추정용: 칸별 출현빈도 차이의 제곱합. 총변동거리는 꺾인 직선이라 소수 칸 회전 추정이 거칠어
+    (가상 시험 평균 오차 약 7° → 6°) 회전량을 고를 때만 이 값을 쓴다. kma-buk-qc와 같은 정의."""
+    a = np.asarray(a, dtype=float)
+    b = np.asarray(b, dtype=float)
+    return float(((a / a.sum() - b / b.sum()) ** 2).sum())
 
 
 def wrap(x):
@@ -114,8 +127,8 @@ def good_years(p, lab, year, month):
 # ---------- 판정 ----------
 def evaluate(t, B):
     """올해 분포 t를 기준 연도 분포들 B와 비교: 순위, 거리비, 판정, 원인 칸."""
-    d_t = jsd(t, B.mean(axis=0))
-    loo = [jsd(B[i], np.delete(B, i, axis=0).mean(axis=0)) for i in range(len(B))]
+    d_t = freq_diff(t, B.mean(axis=0))
+    loo = [freq_diff(B[i], np.delete(B, i, axis=0).mean(axis=0)) for i in range(len(B))]
     rank = 1 + sum(x > d_t for x in loo)
     gt, gB = groups(t[None, :])[0], groups(B)
     mu, sd = gB.mean(axis=0), np.maximum(gB.std(axis=0, ddof=1), SD_FLOOR)
@@ -124,7 +137,7 @@ def evaluate(t, B):
     hit = hit[np.argsort(-np.abs(z[hit]))][:3]
     causes = ", ".join(f"{GNAMES[i]} {diff[i]:+.1f}%p(z{z[i]:+.1f})" for i in hit)
     verdict = "특이" if rank == 1 and len(hit) else ("주목" if rank <= 2 else "범위 내")
-    return {"rank": int(rank), "n": len(B) + 1, "ratio": float(d_t / max(loo)),
+    return {"rank": int(rank), "n": len(B) + 1, "ratio": float(d_t / max(loo)), "diff_pp": float(d_t * 100),
             "verdict": verdict, "causes": causes or "-"}
 
 
@@ -135,7 +148,7 @@ def month_rotation(p, lab, year, month):
         return None
     base = marg16(np.array([p.loc[(y, month)].values for y in good]).mean(axis=0))
     obs = marg16(p.loc[(year, month)].values)
-    return float(FRACS[int(np.argmin([jsd(base, rotate16(obs, f)) for f in FRACS]))])
+    return float(FRACS[int(np.argmin([freq_sq(base, rotate16(obs, f)) for f in FRACS]))])
 
 
 # ---------- 지점 비교 ----------

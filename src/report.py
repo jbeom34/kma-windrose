@@ -108,9 +108,9 @@ for m in months:
     note = [qnote[m]] if qnote[m] != "-" else []
     if fixed:
         note.append("보정 적용")
-    mrows.append({"월": m, "순위(원)": f"{raw['rank']}/{raw['n']}", "거리비(원)": round(raw["ratio"], 2),
+    mrows.append({"월": m, "순위(원)": f"{raw['rank']}/{raw['n']}", "차이%p(원)": round(raw["diff_pp"], 1), "거리비(원)": round(raw["ratio"], 2),
                   "판정(원)": raw["verdict"], "순위(보정)": f"{cor['rank']}/{cor['n']}",
-                  "거리비(보정)": round(cor["ratio"], 2), "판정(보정)": cor["verdict"],
+                  "차이%p(보정)": round(cor["diff_pp"], 1), "거리비(보정)": round(cor["ratio"], 2), "판정(보정)": cor["verdict"],
                   "원인 칸": cor["causes"], "비고": ", ".join(note) or "-"})
 
 
@@ -177,7 +177,8 @@ if after and rot:
 else:
     md.append("- 보정하지 않음")
 md += ["", "## 5. 월별 판정", md_table(mrows), "",
-       "판정 기준: 순위 1 = 기준 연도 중 가장 먼 해보다 더 멂, 거리비 = 올해 거리 / 기준 연도 최대 거리, "
+       "판정 기준: 차이%p = 기준 평균과 출현빈도표(정온·16방위×풍속 4계급) 칸별 차이 합의 절반(기상청 바람장미 기준), "
+       "순위 1 = 기준 연도 중 가장 먼 해보다 더 멂, 거리비 = 올해 차이 / 기준 연도 최대 차이, "
        "특이 = 순위 1이면서 원인 칸 있음, 주목 = 순위 2 이내."]
 text = "\n".join(md)
 print(text)
