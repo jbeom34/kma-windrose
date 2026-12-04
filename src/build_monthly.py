@@ -12,7 +12,7 @@ import pandas as pd
 from windrose_core import classify, load_hourly
 
 stn = int(sys.argv[1]) if len(sys.argv) > 1 else 159
-OUT = Path("data/windrose.db")
+OUT = Path(__file__).resolve().parent.parent / "data" / "windrose.db"
 
 df = load_hourly(stn, "2015-01-01 00:00:00", "2100-01-01 00:00:00")
 df["TM"] = pd.to_datetime(df["TM"])

@@ -3,6 +3,20 @@
 이 프로젝트의 버전별 변경 내역입니다. 최신 버전이 위에 있습니다.
 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를 참고했습니다.
 
+## [v1.2] - 2026-12-04
+### 추가
+- 공통 모듈 `kmacore/` (kma-anomaly와 같은 파일): 수집·적재·정리, 기상청 바람장미 기준·분포 비교·계단 탐지(`windstd`), 지점정보, 공통 화면
+- 지점 이름을 API허브 지점정보에서 받아 표시 (`python -m kmacore.stations`, 한 번만). 예전에는 4곳만 코드에 적혀 있었음
+### 변경
+- '보고서 다시 만들기'를 POST로 바꾸고, 계산은 한 번에 하나만(겹치면 "다른 보고서를 만드는 중" 안내), 계산 중에는 버튼을 잠금
+- 그래프 라이브러리(Chart.js 4.4.1)를 저장소에 넣어 인터넷 없이(내부망에서도) 동작
+- 화면을 공통 디자인으로(내부망 감시 프로그램과 같은 색·글꼴, 어두운 화면 지원), 스크립트를 `web/app.js`로 분리
+- 경로를 실행 폴더가 아니라 저장소 기준으로. kma-anomaly DB 위치는 `KMA_ANOMALY_DB` 환경변수로
+### 삭제 (경량화, 사용자 승인)
+- 탐색 단계 스크립트 12개: `anomaly.py`, `anomaly_rot.py`, `changepoint.py`, `explore_qc.py`, `explore_qc2.py`, `inspect_wind.py`, `pair_offset.py`, `rotation_test.py`, `run_table.py`, `station_offsets.py`, `step_timeline.py`, `yearly_profile.py` — 쓰던 계산은 모두 `wr_lib.py`·`report.py`에 들어 있음
+### 보안
+- 화면 보안 헤더(CSP 등), 다시 만들기 요청은 JSON·같은 출처만 받음, 주소 값 범위 확인
+
 ## [v1.1] - 2026-12-04
 ### 변경
 - 분포 차이를 Jensen-Shannon 거리 대신 **출현빈도 차이(%p, 총변동거리)**로 계산. 기상청 바람장미가 출현빈도(%)로 표시하므로 같은 단위로 읽을 수 있게 함

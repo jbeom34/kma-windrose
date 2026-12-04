@@ -1,22 +1,29 @@
-"""바람장미 계산의 핵심 규칙: 방위 코드 변환, 풍속 계급, 집계표 만들기."""
+"""바람장미 계산의 핵심 규칙: 방위 코드 변환, 풍속 계급, 집계표 만들기.
+풍속 계급·정온·방위 이름은 공통 모듈 kmacore.windstd(기상청 바람장미 기준)에서 읽는다."""
+import os
 import sqlite3
+import sys
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
-DB = Path.home() / "kma-anomaly" / "data" / "kma.db"
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+from kmacore import asos, windstd  # noqa: E402
+
+# 시간자료를 kma-anomaly DB에서 같이 쓸 때: 환경변수 KMA_ANOMALY_DB (없으면 ~/kma-anomaly/data/kma.db)
+DB = Path(os.environ.get("KMA_ANOMALY_DB") or Path.home() / "kma-anomaly" / "data" / "kma.db")
 
 # DB의 풍향 코드(16방위를 36 눈금으로 환산한 값) -> 16방위 번호(0=북, 1=북북동, ..., 15=북북서)
 CODE_TO_IDX = {36: 0, 2: 1, 5: 2, 7: 3, 9: 4, 11: 5, 14: 6, 16: 7,
                18: 8, 20: 9, 23: 10, 25: 11, 27: 12, 29: 13, 32: 14, 34: 15}
-DIR_NAMES = ["북", "북북동", "북동", "동북동", "동", "동남동", "남동", "남남동",
-             "남", "남남서", "남서", "서남서", "서", "서북서", "북서", "북북서"]
-SPEED_LABELS = ["~0.4(정온)", "0.5~3.3", "3.4~7.9", "8.0~13.8", "13.9~"]
-SPEED_EDGES = [0.5, 3.4, 8.0, 13.9]   # 각 계급의 시작값
+DIR_NAMES = windstd.DIR_NAMES
+SPEED_LABELS = ["~0.4(정온)"] + windstd.SPEED_LABELS
+SPEED_EDGES = windstd.SPEED_STARTS     # 각 계급의 시작값 (0.5 미만 = 정온)
 
 
-LOCAL_DB = Path("data/kma.db")
+LOCAL_DB = asos.db_path()
 
 
 def db_for(stn):
