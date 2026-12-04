@@ -8,6 +8,7 @@
 - 저장소를 GitHub 조직 [kma-develop](https://github.com/kma-develop)으로 옮김. 예전 주소(`jbeom34/kma-windrose`)도 새 주소로 자동 연결됨
 - 폴더 구조 표의 kma-anomaly에 새 주소 링크 추가
 - 실행 방법 첫 줄에 내려받기(`git clone`) 추가
+- 주석·문서에서 이 저장소와 관계없는 프로그램 언급을 정리(코드 동작은 그대로)
 
 ## [v1.2] - 2026-12-04
 ### 추가
@@ -15,8 +16,8 @@
 - 지점 이름을 API허브 지점정보에서 받아 표시 (`python -m kmacore.stations`, 한 번만). 예전에는 4곳만 코드에 적혀 있었음
 ### 변경
 - '보고서 다시 만들기'를 POST로 바꾸고, 계산은 한 번에 하나만(겹치면 "다른 보고서를 만드는 중" 안내), 계산 중에는 버튼을 잠금
-- 그래프 라이브러리(Chart.js 4.4.1)를 저장소에 넣어 인터넷 없이(내부망에서도) 동작
-- 화면을 공통 디자인으로(내부망 감시 프로그램과 같은 색·글꼴, 어두운 화면 지원), 스크립트를 `web/app.js`로 분리
+- 그래프 라이브러리(Chart.js 4.4.1)를 저장소에 넣어 인터넷 없이도 동작
+- 화면을 공통 디자인으로(kma-anomaly와 같은 색·글꼴, 어두운 화면 지원), 스크립트를 `web/app.js`로 분리
 - 경로를 실행 폴더가 아니라 저장소 기준으로. kma-anomaly DB 위치는 `KMA_ANOMALY_DB` 환경변수로
 ### 삭제 (경량화, 사용자 승인)
 - 탐색 단계 스크립트 12개: `anomaly.py`, `anomaly_rot.py`, `changepoint.py`, `explore_qc.py`, `explore_qc2.py`, `inspect_wind.py`, `pair_offset.py`, `rotation_test.py`, `run_table.py`, `station_offsets.py`, `step_timeline.py`, `yearly_profile.py` — 쓰던 계산은 모두 `wr_lib.py`·`report.py`에 들어 있음
