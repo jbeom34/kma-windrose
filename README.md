@@ -4,6 +4,9 @@
 올해 각 달을 직전 10년 같은 달과 비교해 특이점을 찾는 프로그램입니다.
 특이점이 실제 바람의 변화인지 관측 계통(센서·설치·작업)의 변화인지 구분하는 데 중점을 둡니다.
 
+## 만든 이유
+기상 관측 현업에서 약 10년간 일하며, 풍향계를 다시 설치하거나 교체한 뒤 방위가 조금 틀어진 채로 몇 달씩 관측되는 경우를 겪었습니다. 이런 오차는 값 하나하나로는 정상 범위라 물리한계검사에 걸리지 않고, 바람장미를 여러 해 겹쳐 봐야 드러납니다. 이 프로젝트는 그 비교를 자동으로 하고, 변화가 날씨 때문인지 관측 계통 때문인지 근거와 함께 보여 주려고 만들었습니다.
+
 ![웹 화면](docs/web.png)
 
 ## 무엇을 하나
@@ -38,15 +41,18 @@
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env              # KMA_AUTH_KEY=발급받은_키 입력
-python collector/fetch_asos_hourly.py 159 2015 2025
-python collector/fetch_recent.py 159
+python collector/fetch_asos_hourly.py <지점번호> 2015 2025   # 예: 108(서울)
+python collector/fetch_recent.py <지점번호>
 python collector/load_asos_to_db.py
 python collector/clean_asos.py
-python src/report.py 159 2026     # reports/159_2026.md, .json 생성
+python src/report.py <지점번호> 2026   # reports/<지점번호>_2026.md, .json 생성
 uvicorn app.main:app --port 8001  # http://localhost:8001
 ```
 
 작업 이력은 `config/maintenance.csv`(형식: `config/maintenance.example.csv`)에 두며 저장소에 올리지 않습니다.
+
+## 기술 스택
+Python(requests, pandas, numpy) · SQLite · FastAPI · Chart.js · WSL2(Ubuntu) · Git/GitHub
 
 ## 폴더 구조
 
@@ -71,3 +77,10 @@ uvicorn app.main:app --port 8001  # http://localhost:8001
 ## 보안
 
 인증키는 `.env`, 작업 이력은 `config/maintenance.csv`, 결과는 `reports/`에 두며 모두 `.gitignore`로 제외합니다.
+
+## 패치 내역
+| 버전 | 날짜 | 주요 내용 |
+|---|---|---|
+| v1.0 | 2026-11-26 | 월별 바람장미 특이점 탐지, 관측 계통 변화 진단, 회전 보정, 통합 보고서, 웹 화면 |
+
+자세한 내용은 [CHANGELOG.md](CHANGELOG.md)를 참고하세요.
